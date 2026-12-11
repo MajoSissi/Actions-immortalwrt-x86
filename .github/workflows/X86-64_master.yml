@@ -2,7 +2,7 @@
 # master 分支 X86-64（手动触发）
 # 分步编译：tools -> toolchain -> kernel -> package -> target，中间清磁盘
 #
-name: master-X86-64
+name: X86-64_master
 
 on:
   repository_dispatch:

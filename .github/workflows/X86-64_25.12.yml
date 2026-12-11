@@ -1,7 +1,8 @@
 #
+# 25.12 分支 X86-64（手动触发）
 # X86-64 平台
 #
-name: 25.12-X86-64
+name: X86-64_25.12
 
 on:
   repository_dispatch:
