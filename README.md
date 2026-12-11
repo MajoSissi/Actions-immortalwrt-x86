@@ -4,7 +4,7 @@
 [**作者源仓库 Actions-OpenWrt**](https://github.com/P3TERX/Actions-OpenWrt)
 
 
-## 📢ip地址：192.168.8.1<br>
+## 📢ip地址：192.168.10.1<br>
 ## 编译计划
 
 | 北京时间 | 平台 | workflow | 源码分支 | 编译方式 |
