@@ -46,7 +46,7 @@ echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
   echo "- 默认 IP：\`192.168.10.1\`"
   echo "- 文件系统：\`ext4\`"
   echo "- 引导：\`BIOS + UEFI\` 双支持"
-  echo "- 构建时间：$(date '+%Y-%m-%d %H:%M %Z')（run #${GITHUB_RUN_NUMBER}）"
+  echo "- 构建时间：$(date '+%Y-%m-%d %H:%M %Z')"
   echo
   echo "> 校验和见 \`sha256sums\`。"
 } > "$GITHUB_WORKSPACE/release.txt"
