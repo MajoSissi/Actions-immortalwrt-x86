@@ -1,11 +1,11 @@
 name: Auto-Clean
 
 # 用 gh CLI 直接清理，不再依赖 ophub/delete-releases-workflows@main 这种浮动引用的第三方 action
-# 定时：每周六 22:00 UTC = 每周日 06:00 (Asia/Shanghai)
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 22 * * 6"
+    - cron: "0 12 * * 0"
+      timezone: "Asia/Shanghai"
 
 permissions:
   contents: write
@@ -24,11 +24,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: 只保留最近 40 个 Release（同时删除对应 tag）
+      - name: 只保留最近 10 个 Release（同时删除对应 tag）
         run: |
           set -euo pipefail
           gh release list --limit 200 --json tagName,createdAt \
-            --jq 'sort_by(.createdAt) | reverse | .[40:] | .[].tagName' |
+            --jq 'sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
           while IFS= read -r tag; do
             [ -n "$tag" ] || continue
             echo "删除 Release: $tag"

@@ -5,7 +5,7 @@
 #
 set -euo pipefail
 
-DEF_IP="192.168.8.1"
+DEF_IP="192.168.10.1"
 
 echo "==> 默认 LAN IP -> ${DEF_IP}"
 
@@ -24,11 +24,6 @@ if [ -f "$CONFIG_GENERATE" ]; then
 else
   echo "::error::$CONFIG_GENERATE 不存在，默认 IP 改不了"
   exit 1
-fi
-
-# 3. 随固件下发的 files/etc/config/* 统一 644，避免权限 600 时 LuCI 读不到
-if compgen -G "files/etc/config/*" > /dev/null; then
-  chmod 644 files/etc/config/*
 fi
 
 echo "✅ init-settings.sh 完成"

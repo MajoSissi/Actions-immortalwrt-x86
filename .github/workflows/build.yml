@@ -1,10 +1,10 @@
 #
 # 可复用编译流程（reusable workflow）
 #
-# 各平台 workflow 通过 workflow_call 调用本文件，平台差异全部由 inputs 描述。
+# 本仓库只编 x86-64，平台差异已固定写死。
 #
 # 相比原版的改动：
-#   * configs 中任意文件不存在 -> 立即失败（原来会静默丢掉平台配置，编出错平台的固件）
+#   * configs 中任意文件不存在 -> 立即失败（原来会静默丢掉配置，编出错平台的固件）
 #   * 所有脚本统一以 openwrt/ 为工作目录，路径不再靠"调用方 cd 到哪"来决定
 #   * 去掉 UPLOAD_BIN_DIR / DEVICE_NAME / FILE_DATE 这些恒为空或恒为 false 的死配置
 #   * 下载/编译/整理/发布全部失败即停，不再用 steps.*.outputs.status 手工串状态
@@ -14,10 +14,6 @@ name: build
 on:
   workflow_call:
     inputs:
-      platform:
-        description: "平台标识（x86-64 / allwinner / rockchip / mt7621 / filogic），用于缓存 key、产物整理和 Release 命名"
-        required: true
-        type: string
       branch:
         description: "immortalwrt 源码分支，如 openwrt-25.12 / master"
         required: true
@@ -26,11 +22,6 @@ on:
         description: "逗号分隔的 .config 片段，按顺序追加；任一文件不存在即失败"
         required: true
         type: string
-      clash_core:
-        description: "预置 OpenClash 内核架构：amd64 / arm64 / none"
-        required: false
-        type: string
-        default: none
       rust:
         description: "是否用 patches/rust 覆盖 feeds 里的 rust 包"
         required: false
@@ -41,16 +32,6 @@ on:
         required: false
         type: boolean
         default: true
-      with_5g:
-        description: "是否添加 QModem（5G 模块）feed"
-        required: false
-        type: boolean
-        default: false
-      with_wifi_defaults:
-        description: "是否改写默认 WiFi SSID/密码（默认关闭，避免悄悄改变固件默认值）"
-        required: false
-        type: boolean
-        default: false
       build_mode:
         description: "single = 一次 make -jN；staged = 分步编译（更省磁盘、更慢）"
         required: false
@@ -67,7 +48,7 @@ env:
 
 jobs:
   build:
-    name: ${{ inputs.platform }}
+    name: x86-64
     runs-on: ubuntu-24.04
     # GitHub 默认 360 分钟；留 10 分钟给"失败后用 -j1 V=s 重试"
     timeout-minutes: 350
@@ -81,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "week=$(date +%Y-W%V)" >> "$GITHUB_OUTPUT"
-          echo "release_tag=$(date +%Y.%m.%d)-${BRANCH#*-}_${{ inputs.platform }}-r${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$(date +%Y.%m.%d)-${BRANCH#*-}_x86-64-r${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
       - name: 构建参数
         run: |
@@ -90,15 +71,12 @@ jobs:
             echo ""
             echo "| 项 | 值 |"
             echo "| --- | --- |"
-            echo "| 平台 | \`${{ inputs.platform }}\` |"
+            echo "| 平台 | \`x86-64\` |"
             echo "| 源码分支 | \`${{ inputs.branch }}\` |"
             echo "| 配置片段 | \`${{ inputs.configs }}\` |"
             echo "| 编译方式 | \`${{ inputs.build_mode }}\` |"
-            echo "| OpenClash 内核 | \`${{ inputs.clash_core }}\` |"
             echo "| 替换 rust | \`${{ inputs.rust }}\` |"
             echo "| 替换 golang | \`${{ inputs.golang }}\` |"
-            echo "| 5G (QModem) | \`${{ inputs.with_5g }}\` |"
-            echo "| 改默认 WiFi | \`${{ inputs.with_wifi_defaults }}\` |"
             echo "| Release tag | \`${{ steps.meta.outputs.release_tag }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -141,8 +119,8 @@ jobs:
         with:
           # 按"平台-分支-周"做 key：同一周内命中精确缓存，跨周靠 restore-keys 兜底。
           # 原来用 commit hash 做 key，上游一提交就必然 miss。
-          key: ${{ inputs.platform }}-${{ inputs.branch }}-${{ steps.meta.outputs.week }}
-          restore-keys: ${{ inputs.platform }}-${{ inputs.branch }}-
+          key: x86-64-${{ inputs.branch }}-${{ steps.meta.outputs.week }}
+          restore-keys: x86-64-${{ inputs.branch }}-
           path: |
             openwrt/.ccache
             openwrt/staging_dir/host*
@@ -194,15 +172,9 @@ jobs:
 
       - name: 叠加配置并执行定制脚本
         env:
-          # 给 scripts/preset-clash-core.sh 调 GitHub API 用，避免匿名 60 次/小时的限流
-          GH_TOKEN: ${{ github.token }}
-          PLATFORM: ${{ inputs.platform }}
           CONFIGS: ${{ inputs.configs }}
-          CLASH_CORE: ${{ inputs.clash_core }}
           WITH_GOLANG: ${{ inputs.golang }}
           WITH_RUST: ${{ inputs.rust }}
-          WITH_5G: ${{ inputs.with_5g }}
-          WITH_WIFI_DEFAULTS: ${{ inputs.with_wifi_defaults }}
         run: |
           set -euo pipefail
           if [ -d files ]; then mv files openwrt/files; fi
@@ -221,25 +193,12 @@ jobs:
 
           cd openwrt
           bash "$GITHUB_WORKSPACE/scripts/init-settings.sh"
-          bash "$GITHUB_WORKSPACE/scripts/target-patches.sh" "$PLATFORM"
           bash "$GITHUB_WORKSPACE/scripts/packages.sh"
-          bash "$GITHUB_WORKSPACE/scripts/homeproxy.sh"
-          # adblock 出厂默认关闭（只改固件里的默认配置，升级时 sysupgrade 会保留用户设置）
-          bash "$GITHUB_WORKSPACE/scripts/adblock-settings.sh"
-          if [ "$WITH_5G" = "true" ]; then
-            bash "$GITHUB_WORKSPACE/scripts/install-5G.sh"
-          fi
-          if [ "$CLASH_CORE" != "none" ]; then
-            bash "$GITHUB_WORKSPACE/scripts/preset-clash-core.sh" "$CLASH_CORE"
-          fi
           if [ "$WITH_GOLANG" = "true" ]; then
             bash "$GITHUB_WORKSPACE/scripts/golang.sh"
           fi
           if [ "$WITH_RUST" = "true" ]; then
             bash "$GITHUB_WORKSPACE/scripts/rust.sh"
-          fi
-          if [ "$WITH_WIFI_DEFAULTS" = "true" ]; then
-            bash "$GITHUB_WORKSPACE/scripts/wifi-settings.sh"
           fi
 
       - name: 预下载源码包
@@ -266,7 +225,7 @@ jobs:
         run: df -hT /
 
       - name: 整理产物
-        run: bash "$GITHUB_WORKSPACE/scripts/organize.sh" "${{ inputs.platform }}"
+        run: bash "$GITHUB_WORKSPACE/scripts/organize.sh"
 
       - name: 发布 Release
         uses: softprops/action-gh-release@v2
