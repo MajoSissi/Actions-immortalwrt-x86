@@ -1,7 +1,7 @@
 #
 # X86-64 平台
 #
-name: X86-64
+name: 25.12-X86-64
 
 on:
   repository_dispatch:
