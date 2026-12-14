@@ -24,6 +24,10 @@ CONFIG_PACKAGE_luci-app-bandix=y
 # 安装器
 CONFIG_PACKAGE_luci-app-run=y
 
+# 磁盘管理
+CONFIG_PACKAGE_cfdisk=y
+CONFIG_PACKAGE_ncdu=y
+
 # 内核模块调整
 CONFIG_PACKAGE_kmod-usb3=y
 CONFIG_PACKAGE_kmod-usb-audio=y
