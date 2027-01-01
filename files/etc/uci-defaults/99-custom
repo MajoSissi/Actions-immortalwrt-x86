@@ -1,0 +1,18 @@
+#!/bin/sh
+# 把默认 apk 源固定到 https://mirrors.vsean.net/openwrt，
+# 并同步 UCI 值，避免 default-settings-chn 首启时改回其它镜像。
+
+mirror="https://mirrors.vsean.net/openwrt"
+list="/etc/apk/repositories.d/distfeeds.list"
+
+uci -q get system.@imm_init[0] >/dev/null || uci -q add system imm_init >/dev/null
+if [ -z "$(uci -q get system.@imm_init[0].apk_mirror)" ]; then
+	uci -q set system.@imm_init[0].apk_mirror="$mirror"
+	uci commit system
+fi
+
+if [ -f "$list" ]; then
+	sed -i "s,https://downloads\.immortalwrt\.org,${mirror},g; s,https://vsean\.net,${mirror},g" "$list"
+fi
+
+exit 0
