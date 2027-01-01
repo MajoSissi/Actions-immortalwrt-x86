@@ -1,33 +1,15 @@
 #!/bin/sh
-# 并同步 UCI 值，避免 default-settings-chn 首启时改回不带版本号的路径。
+MIRROR="https://mirrors.cernet.edu.cn/immortalwrt"
+LIST=/etc/apk/repositories.d/distfeeds.list
 
-base="https://mirrors.vsean.net/immortalwrt"
-list="/etc/apk/repositories.d/distfeeds.list"
+[ -f "$LIST" ] || exit 0
+grep -q 'downloads\.immortalwrt\.org' "$LIST" || exit 0
 
-# 版本号来自编译时生成的 /etc/openwrt_release（DISTRIB_RELEASE='%V'）：
-#   25.12-SNAPSHOT -> releases/25.12-SNAPSHOT
-#   SNAPSHOT       -> snapshots（master 分支）
-version=""
-if [ -r /etc/openwrt_release ]; then
-	. /etc/openwrt_release
-	version="$DISTRIB_RELEASE"
-fi
-case "$version" in
-	SNAPSHOT) mirror="${base}/snapshots" ;;
-	''|*[!0-9A-Za-z._-]*) mirror="$base" ;;
-	*) mirror="${base}/releases/${version}" ;;
-esac
+sed -i "s|https://downloads\.immortalwrt\.org|$MIRROR|g" "$LIST"
 
-uci -q get system.@imm_init[0] >/dev/null || uci -q add system imm_init >/dev/null
-current="$(uci -q get system.@imm_init[0].apk_mirror)"
-if [ -z "$current" ] || [ "$current" = "$base" ]; then
-	uci -q set system.@imm_init[0].apk_mirror="$mirror"
+[ -n "$(uci -q get system.@imm_init[0])" ] && {
+	uci set system.@imm_init[0].apk_mirror="$MIRROR"
 	uci commit system
-fi
-
-if [ -f "$list" ]; then
-	# 只替换行首的软件源前缀，避免已经带 releases/<version> 的路径被重复拼接
-	sed -i "s|^https://downloads\.immortalwrt\.org/|${mirror}/|; s|^https://vsean\.net/|${mirror}/|" "$list"
-fi
+}
 
 exit 0
