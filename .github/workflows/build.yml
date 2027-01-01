@@ -165,10 +165,7 @@ jobs:
 
       - name: 更新并安装 feeds
         working-directory: openwrt
-        run: |
-          set -euo pipefail
-          ./scripts/feeds update -a
-          ./scripts/feeds install -a
+        run: bash "$GITHUB_WORKSPACE/scripts/feeds.sh"
 
       - name: 叠加配置并执行定制脚本
         env:
