@@ -1,0 +1,15 @@
+#!/bin/sh
+MIRROR="https://mirror.nju.edu.cn/immortalwrt"
+LIST=/etc/apk/repositories.d/distfeeds.list
+
+[ -f "$LIST" ] || exit 0
+grep -q 'downloads\.immortalwrt\.org' "$LIST" || exit 0
+
+sed -i "s|https://downloads\.immortalwrt\.org|$MIRROR|g" "$LIST"
+
+[ -n "$(uci -q get system.@imm_init[0])" ] && {
+	uci set system.@imm_init[0].apk_mirror="$MIRROR"
+	uci commit system
+}
+
+exit 0
