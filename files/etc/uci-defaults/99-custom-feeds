@@ -1,5 +1,5 @@
 #!/bin/sh
-MIRROR="https://mirror.nju.edu.cn/immortalwrt"
+MIRROR="https://mirrors.cernet.edu.cn/immortalwrt"
 LIST=/etc/apk/repositories.d/distfeeds.list
 
 [ -f "$LIST" ] || exit 0
