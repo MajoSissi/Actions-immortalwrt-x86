@@ -17,6 +17,7 @@ CONFIG_PACKAGE_luci-app-aurora-config=y
 
 # 科学插件
 CONFIG_PACKAGE_luci-app-nikki=y
+CONFIG_PACKAGE_luci-app-nikki-concord=y
 
 # 流量统计
 CONFIG_PACKAGE_luci-app-bandix=y
