@@ -2,6 +2,11 @@
 # y = 编译，n / "is not set" = 不编译
 CONFIG_PACKAGE_default-settings-chn=y
 
+# 默认软件源
+CONFIG_IMAGEOPT=y
+CONFIG_VERSIONOPT=y
+CONFIG_VERSION_REPO="https://mirrors.vsean.net"
+
 # Luci 基础插件
 CONFIG_PACKAGE_luci=y
 CONFIG_PACKAGE_luci-app-autoreboot=y
