@@ -12,13 +12,24 @@ if [ -z "$(uci -q get system.@imm_init[0].apk_mirror)" ]; then
 fi
 
 if [ -f "$list" ]; then
+	release="$(. /etc/openwrt_release && printf '%s' "$DISTRIB_RELEASE")"
+	if [ -z "$release" ]; then
+		echo "无法从 /etc/openwrt_release 获取 DISTRIB_RELEASE" >&2
+		exit 1
+	fi
+
+	case "$release" in
+		SNAPSHOT) feed_path="snapshots" ;;
+		*) feed_path="releases/$release" ;;
+	esac
+
 	cat > "$list" <<EOF
-https://mirrors.vsean.net/openwrt/targets/x86/64/packages/packages.adb
-https://mirrors.vsean.net/openwrt/packages/x86_64/base/packages.adb
-https://mirrors.vsean.net/openwrt/packages/x86_64/luci/packages.adb
-https://mirrors.vsean.net/openwrt/packages/x86_64/packages/packages.adb
-https://mirrors.vsean.net/openwrt/packages/x86_64/routing/packages.adb
-https://mirrors.vsean.net/openwrt/packages/x86_64/telephony/packages.adb
+https://mirrors.vsean.net/openwrt/$feed_path/targets/x86/64/packages/packages.adb
+https://mirrors.vsean.net/openwrt/$feed_path/packages/x86_64/base/packages.adb
+https://mirrors.vsean.net/openwrt/$feed_path/packages/x86_64/luci/packages.adb
+https://mirrors.vsean.net/openwrt/$feed_path/packages/x86_64/packages/packages.adb
+https://mirrors.vsean.net/openwrt/$feed_path/packages/x86_64/routing/packages.adb
+https://mirrors.vsean.net/openwrt/$feed_path/packages/x86_64/telephony/packages.adb
 EOF
 fi
 
