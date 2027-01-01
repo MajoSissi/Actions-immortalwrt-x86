@@ -87,7 +87,6 @@ clone https://github.com/eamonxg/luci-app-aurora-config.git luci-app-aurora-conf
 clone https://github.com/timsaya/luci-app-bandix.git luci-app-bandix -b main
 clone https://github.com/timsaya/openwrt-bandix.git openwrt-bandix -b main
 
-clone https://github.com/user-7392/nikki-concord.git luci-app-nikki-concord -b main
 clone https://github.com/nikkinikki-org/OpenWrt-nikki.git luci-app-nikki -b main
 
 clone_dir https://github.com/wukongdaily/luci-app-run.git luci-app-run -b master "/luci-app-run"

@@ -198,6 +198,18 @@ jobs:
             bash "$GITHUB_WORKSPACE/scripts/rust.sh"
           fi
 
+      - name: 注入自定义 apk 源与签名公钥
+        working-directory: openwrt
+        run: bash "$GITHUB_WORKSPACE/scripts/custom-repos.sh" "$BRANCH"
+
+      - name: 注入预编译 apk 包
+        working-directory: openwrt
+        run: |
+          set -euo pipefail
+          make defconfig
+          ARCH_PACKAGES=$(sed -n 's/^CONFIG_TARGET_ARCH_PACKAGES="\(.*\)"/\1/p' .config | head -n 1)
+          ARCH_PACKAGES="${ARCH_PACKAGES:-x86_64}" bash "$GITHUB_WORKSPACE/scripts/prebuilt-packages.sh"
+
       - name: 预下载源码包
         working-directory: openwrt
         run: |
